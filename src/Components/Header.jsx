@@ -1,4 +1,13 @@
-import { BookOpen, LogOut, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+
+import {
+  FiBookOpen,
+  FiLogOut,
+  FiMenu,
+  FiSearch,
+  FiShoppingCart,
+  FiUser,
+  FiX,
+} from 'react-icons/fi';
 import { useContext, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 
@@ -18,12 +27,12 @@ const navItems = [
 const Header = () => {
   const navigate = useNavigate();
   const { itemCount } = useCart();
-  const { user, userSignOut } = useContext(AuthContext) ?? {};
+  const { user, logOutUser } = useContext(AuthContext) ?? {};
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const isLoggedIn = Boolean(user);
 
-  const handleSearch = (event) => {
+  const handleFiSearch = (event) => {
     event.preventDefault();
     const trimmedQuery = query.trim();
 
@@ -32,12 +41,12 @@ const Header = () => {
       return;
     }
 
-    navigate(`/books?search=${encodeURIComponent(trimmedQuery)}`);
+    navigate(`/books?FiSearch=${encodeURIComponent(trimmedQuery)}`);
   };
 
-  const handleLogout = async () => {
-    if (userSignOut) {
-      await userSignOut();
+  const handleFiLogOut = async () => {
+    if (logOutUser) {
+      await logOutUser();
     }
     navigate('/');
   };
@@ -47,20 +56,20 @@ const Header = () => {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm">
-            <BookOpen className="h-5 w-5" />
+            <FiBookOpen className="h-5 w-5" />
           </div>
           <div>
             <p className="text-xl font-bold tracking-tight text-slate-900">BookMart</p>
           </div>
         </Link>
 
-        <form onSubmit={handleSearch} className="hidden flex-1 justify-center px-6 lg:flex">
+        <form onSubmit={handleFiSearch} className="hidden flex-1 justify-center px-6 lg:flex">
           <div className="relative w-full max-w-xl">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <FiSearch className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search books, authors, categories..."
+              placeholder="FiSearch books, authors, categories..."
               className="h-12 rounded-full border-slate-200 bg-slate-50 pl-11 pr-4 text-sm shadow-sm transition focus-visible:ring-amber-200"
             />
           </div>
@@ -85,11 +94,11 @@ const Header = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => navigate('/books?search=')}
+            onClick={() => navigate('/books?FiSearch=')}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 lg:hidden"
-            aria-label="Search books"
+            aria-label="FiSearch books"
           >
-            <Search className="h-4 w-4" />
+            <FiSearch className="h-4 w-4" />
           </button>
 
           <button
@@ -98,7 +107,7 @@ const Header = () => {
             className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
             aria-label="View cart"
           >
-            <ShoppingCart className="h-4 w-4" />
+            <FiShoppingCart className="h-4 w-4" />
             {itemCount > 0 ? (
               <Badge className="absolute -right-1 -top-1 min-h-5 min-w-5 rounded-full bg-amber-500 px-1.5 text-[10px] text-white ring-2 ring-white">
                 {itemCount}
@@ -123,14 +132,14 @@ const Header = () => {
                 )}
               </button>
 
-              <Button variant="ghost" onClick={handleLogout} className="gap-2 text-slate-700">
-                <LogOut className="h-4 w-4" /> Logout
+              <Button variant="ghost" onClick={handleFiLogOut} className="gap-2 text-slate-700">
+                <FiLogOut className="h-4 w-4" /> FiLogOut
               </Button>
             </div>
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
               <Button variant="ghost" onClick={() => navigate('/login')} className="gap-2">
-                <User className="h-4 w-4" /> Login
+                <FiUser className="h-4 w-4" /> Login
               </Button>
               <Button onClick={() => navigate('/register')}>Register</Button>
             </div>
@@ -138,18 +147,18 @@ const Header = () => {
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 lg:hidden" onClick={() => setMobileOpen(true)}>
-              <Menu className="h-5 w-5" />
+              <FiMenu className="h-5 w-5" />
             </SheetTrigger>
             <SheetContent side="right" className="w-[85vw] max-w-sm p-0">
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-                    <BookOpen className="h-4 w-4" />
+                    <FiBookOpen className="h-4 w-4" />
                   </div>
                   <span className="text-lg font-semibold text-slate-900">BookMart</span>
                 </div>
                 <button type="button" onClick={() => setMobileOpen(false)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100">
-                  <X className="h-4 w-4" />
+                  <FiX className="h-4 w-4" />
                 </button>
               </div>
 
@@ -192,11 +201,11 @@ const Header = () => {
                           <div className="text-xs text-slate-500">{user.email}</div>
                         </div>
                       </div>
-                      <User className="h-4 w-4 text-slate-500" />
+                      <FiUser className="h-4 w-4 text-slate-500" />
                     </button>
 
-                    <Button variant="outline" className="w-full justify-center gap-2" onClick={() => { setMobileOpen(false); handleLogout(); }}>
-                      <LogOut className="h-4 w-4" /> Logout
+                    <Button variant="outline" className="w-full justify-center gap-2" onClick={() => { setMobileOpen(false); handleFiLogOut(); }}>
+                      <FiLogOut className="h-4 w-4" /> LogOut
                     </Button>
                   </div>
                 ) : (

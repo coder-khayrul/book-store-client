@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Check } from 'lucide-react';
+import { LuCheck } from 'react-icons/lu';
 
 import { cn } from '@/lib/utils';
 
@@ -17,7 +17,7 @@ const Checkbox = React.forwardRef(({ className, ...props }, ref) => (
     onClick={() => props.onCheckedChange?.(!props.checked)}
     {...props}
   >
-    {props.checked ? <Check className="h-3 w-3" /> : null}
+    {props.checked ? <LuCheck className="h-3 w-3" /> : null}
   </button>
 ));
 Checkbox.displayName = 'Checkbox';

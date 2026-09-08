@@ -1,4 +1,13 @@
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+
+import {
+  LuCircleAlert,
+  LuArrowRight,
+  LuEye,
+  LuEyeOff,
+  LuLoaderCircle,
+  LuLock,
+  LuMail,
+} from 'react-icons/lu';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -9,9 +18,8 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 
-export default function LoginForm() {
+export default function LoginForm({ onSubmit, onForgotPassword, loading, authError }) {
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -30,11 +38,7 @@ export default function LoginForm() {
       return;
     }
 
-    setLoading(true);
-
-    window.setTimeout(() => {
-      setLoading(false);
-    }, 1200);
+    onSubmit(form);
   };
 
   return (
@@ -51,7 +55,7 @@ export default function LoginForm() {
           <div className="space-y-2 transition-all duration-300">
             <Label htmlFor="email">Email Address</Label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors duration-200 focus-within:text-amber-600" />
+              <LuMail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors duration-200 focus-within:text-amber-600" />
               <Input
                 id="email"
                 name="email"
@@ -67,7 +71,7 @@ export default function LoginForm() {
           <div className="space-y-2 transition-all duration-300">
             <Label htmlFor="password">Password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors duration-200 focus-within:text-amber-600" />
+              <LuLock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors duration-200 focus-within:text-amber-600" />
               <Input
                 id="password"
                 name="password"
@@ -83,7 +87,7 @@ export default function LoginForm() {
                 className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-all duration-200 hover:bg-amber-50 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <LuEyeOff className="h-4 w-4" /> : <LuEye className="h-4 w-4" />}
               </button>
             </div>
           </div>
@@ -93,15 +97,15 @@ export default function LoginForm() {
               <Checkbox checked={rememberMe} onCheckedChange={setRememberMe} className="h-4 w-4" />
               <span>Remember me</span>
             </label>
-            <button type="button" className="text-sm font-medium text-amber-700 transition-colors duration-200 hover:text-amber-800 hover:underline">
+            <button type="button" onClick={() => onForgotPassword(form.email)} className="text-sm font-medium text-amber-700 transition-colors duration-200 hover:text-amber-800 hover:underline">
               Forgot password?
             </button>
           </div>
 
-          {error ? (
+          {error || authError ? (
             <Alert className="translate-y-0 opacity-100 transition-all duration-200">
-              <AlertCircle className="mt-0.5 h-4 w-4" />
-              <span>{error}</span>
+              <LuCircleAlert className="mt-0.5 h-4 w-4" />
+              <span>{error || authError}</span>
             </Alert>
           ) : null}
 
@@ -112,13 +116,13 @@ export default function LoginForm() {
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <LuLoaderCircle className="h-4 w-4 animate-spin" />
                 Signing in...
               </>
             ) : (
               <>
                 Sign In
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <LuArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </>
             )}
           </Button>

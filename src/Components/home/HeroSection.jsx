@@ -1,4 +1,9 @@
-import { ArrowRight, BookOpenText, Sparkles } from 'lucide-react';
+
+import {
+  LuArrowRight,
+  LuBookOpenText,
+  LuSparkles,
+} from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
 import { Button } from '@/Components/ui/button';
@@ -13,7 +18,7 @@ export default function HeroSection() {
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
         <div className="space-y-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800">
-            <Sparkles className="h-4 w-4" />
+            <LuSparkles className="h-4 w-4" />
             Curated reads for curious minds
           </div>
 
@@ -29,7 +34,7 @@ export default function HeroSection() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button size="lg" onClick={() => navigate('/books')} className="gap-2">
               Browse Books
-              <ArrowRight className="h-4 w-4" />
+              <LuArrowRight className="h-4 w-4" />
             </Button>
             <Button variant="outline" size="lg" onClick={() => navigate('/categories')}>
               Explore Categories
@@ -38,7 +43,7 @@ export default function HeroSection() {
 
           <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600">
             <div className="flex items-center gap-2">
-              <BookOpenText className="h-4 w-4 text-amber-600" />
+              <LuBookOpenText className="h-4 w-4 text-amber-600" />
               25k+ titles
             </div>
             <div>4.8 average rating</div>

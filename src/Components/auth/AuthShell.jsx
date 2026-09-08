@@ -1,4 +1,6 @@
-import { BookOpen } from 'lucide-react';
+import {
+  FiBookOpen,
+} from 'react-icons/fi';
 
 export default function AuthShell({ title, subtitle, children, accentText = 'BookMart' }) {
   return (
@@ -25,7 +27,7 @@ export default function AuthShell({ title, subtitle, children, accentText = 'Boo
         <div className="flex flex-col justify-center">
           <div className="mb-6 inline-flex w-fit items-center gap-3 opacity-0 animate-[fadeInLeft_700ms_ease-out_forwards]">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111827] text-white shadow-lg shadow-amber-200/30 transition-transform duration-700 hover:scale-105">
-              <BookOpen className="h-6 w-6 text-amber-400" />
+              <FiBookOpen className="h-6 w-6 text-amber-400" />
             </div>
             <div>
               <div className="text-2xl font-bold tracking-tight text-[#111827] opacity-0 animate-[fadeInUp_500ms_ease-out_150ms_forwards]">

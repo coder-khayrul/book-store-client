@@ -5,7 +5,7 @@ import { Button } from '@/Components/ui/button';
 import { AuthContext } from '@/context/AuthContext';
 
 export default function ProfilePage() {
-  const { user, userSignOut } = useContext(AuthContext) ?? {};
+  const { user, logOutUser } = useContext(AuthContext) ?? {};
 
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -47,7 +47,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button onClick={userSignOut} className="bg-slate-900 text-white hover:bg-slate-800">
+          <Button onClick={logOutUser} className="bg-slate-900 text-white hover:bg-slate-800">
             Logout
           </Button>
 

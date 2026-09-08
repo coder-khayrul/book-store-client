@@ -1,15 +1,24 @@
-import { ArrowRight, BookOpenText, BriefcaseBusiness, GraduationCap, Lightbulb, Microscope, Sparkles } from 'lucide-react';
+
+import {
+  LuArrowRight,
+  LuBookOpenText,
+  LuBriefcaseBusiness,
+  LuGraduationCap,
+  LuLightbulb,
+  LuMicroscope,
+  LuSparkles,
+} from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
 import { Button } from '@/Components/ui/button';
 
 const categoryIcons = {
-  Fiction: Sparkles,
-  Technology: BookOpenText,
-  Business: BriefcaseBusiness,
-  Science: Microscope,
-  Education: GraduationCap,
-  'Self Development': Lightbulb,
+  Fiction: LuSparkles,
+  Technology: LuBookOpenText,
+  Business: LuBriefcaseBusiness,
+  Science: LuMicroscope,
+  Education: LuGraduationCap,
+  'Self Development': LuLightbulb,
 };
 
 export default function CategoriesSection({ categories }) {
@@ -30,7 +39,7 @@ export default function CategoriesSection({ categories }) {
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {categories.map((category) => {
-            const Icon = categoryIcons[category.name] || BookOpenText;
+            const Icon = categoryIcons[category.name] || LuBookOpenText;
 
             return (
               <button
@@ -52,7 +61,7 @@ export default function CategoriesSection({ categories }) {
                 <p className="mt-3 text-sm leading-6 text-slate-600">{category.description}</p>
 
                 <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-violet-700">
-                  Explore now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  Explore now <LuArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </div>
               </button>
             );

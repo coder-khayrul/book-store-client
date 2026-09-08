@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { LuStar } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
 import { Badge } from '@/Components/ui/badge';
@@ -38,7 +38,7 @@ export default function BookCard({ book, onAddToCart }) {
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>{book.category}</span>
           <span className="inline-flex items-center gap-1 font-medium text-amber-600">
-            <Star className="h-4 w-4 fill-current" />
+            <LuStar className="h-4 w-4 fill-current" />
             {book.rating}
           </span>
         </div>
