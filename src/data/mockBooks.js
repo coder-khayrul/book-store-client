@@ -5,10 +5,25 @@ export const featuredBooks = [
     author: 'James Wilson',
     category: 'Fiction',
     price: 18.99,
+    originalPrice: 21.99,
+    discountPercent: 14,
     rating: 4.8,
+    isbn: '978-1-60309-527-1',
+    publisher: 'Northstar Press',
+    publisherId: 'publisher-northstar',
+    language: 'English',
+    stock: 24,
+    isBestSeller: true,
+    description:
+      'When a forgotten chapter surfaces in an old manuscript, a young editor follows its clues into a story that changes everything she thought she knew about its author.',
     coverClass: 'from-amber-200 via-orange-100 to-rose-200',
     image:
       'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+    galleryImages: [
+      'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=80',
+    ],
   },
   {
     id: 2,
@@ -16,10 +31,25 @@ export const featuredBooks = [
     author: 'Michael Brown',
     category: 'Technology',
     price: 24.99,
+    originalPrice: 29.99,
+    discountPercent: 17,
     rating: 4.7,
+    isbn: '978-1-59327-928-8',
+    publisher: 'Bright Code Books',
+    publisherId: 'publisher-bright-code',
+    language: 'English',
+    stock: 18,
+    isBestSeller: false,
+    description:
+      'A practical introduction to building for the modern web, covering core browser technologies and the tools used to create responsive, accessible websites.',
     coverClass: 'from-sky-200 via-cyan-100 to-indigo-200',
     image:
       'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
+    galleryImages: [
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=900&q=80',
+    ],
   },
   {
     id: 3,
@@ -27,10 +57,25 @@ export const featuredBooks = [
     author: 'Sarah Miller',
     category: 'Self Development',
     price: 16.5,
+    originalPrice: 19.99,
+    discountPercent: 17,
     rating: 4.6,
+    isbn: '978-1-4736-6822-5',
+    publisher: 'Willow House',
+    publisherId: 'publisher-willow-house',
+    language: 'English',
+    stock: 0,
+    isBestSeller: false,
+    description:
+      'Explore clear, practical ways to question assumptions, make thoughtful decisions, and approach everyday challenges with a more curious mind.',
     coverClass: 'from-violet-200 via-fuchsia-100 to-pink-200',
     image:
       'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+    galleryImages: [
+      'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1491841550275-ad7854e35ca6?auto=format&fit=crop&w=900&q=80',
+    ],
   },
   {
     id: 4,
@@ -38,10 +83,25 @@ export const featuredBooks = [
     author: 'Robert Smith',
     category: 'Technology',
     price: 29.99,
+    originalPrice: 34.99,
+    discountPercent: 14,
     rating: 4.9,
+    isbn: '978-1-59327-915-8',
+    publisher: 'Datawise Publishing',
+    publisherId: 'publisher-datawise',
+    language: 'English',
+    stock: 12,
+    isBestSeller: true,
+    description:
+      'Learn the foundations of relational databases, from data modeling and SQL queries to normalization, indexing, and reliable database design.',
     coverClass: 'from-emerald-200 via-teal-100 to-lime-200',
     image:
       'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+    galleryImages: [
+      'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=80',
+    ],
   },
 ];
 

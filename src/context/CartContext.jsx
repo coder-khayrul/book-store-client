@@ -16,20 +16,20 @@ export function CartProvider({ children }) {
     return () => window.clearTimeout(timeoutId);
   }, [toastMessage]);
 
-  const addToCart = (book) => {
+  const addToCart = (book, quantity = 1) => {
     setItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.id === book.id);
 
       if (existingItem) {
         return currentItems.map((item) =>
-          item.id === book.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === book.id ? { ...item, quantity: item.quantity + quantity } : item
         );
       }
 
-      return [...currentItems, { ...book, quantity: 1 }];
+      return [...currentItems, { ...book, quantity }];
     });
 
-    setToastMessage(`${book.title} added to cart`);
+    setToastMessage(`${quantity > 1 ? `${quantity} copies of ` : ''}${book.title} added to cart`);
   };
 
   const itemCount = useMemo(

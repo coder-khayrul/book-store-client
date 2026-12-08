@@ -53,13 +53,14 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-sm">
             <FiBookOpen className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xl font-bold tracking-tight text-slate-900">BookMart</p>
+            <p className="text-xl font-bold tracking-tight text-slate-900">Book<span className="text-amber-600">Store</span></p>
+            <p className="text-[10px] leading-none text-slate-500">Read · Learn · Grow</p>
           </div>
         </Link>
 
@@ -69,7 +70,7 @@ const Header = () => {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="FiSearch books, authors, categories..."
+              placeholder="Search for books..."
               className="h-12 rounded-full border-slate-200 bg-slate-50 pl-11 pr-4 text-sm shadow-sm transition focus-visible:ring-amber-200"
             />
           </div>
@@ -96,7 +97,7 @@ const Header = () => {
             type="button"
             onClick={() => navigate('/books?FiSearch=')}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 lg:hidden"
-            aria-label="FiSearch books"
+            aria-label="Search books"
           >
             <FiSearch className="h-4 w-4" />
           </button>
@@ -152,10 +153,10 @@ const Header = () => {
             <SheetContent side="right" className="w-[85vw] max-w-sm p-0">
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white">
                     <FiBookOpen className="h-4 w-4" />
                   </div>
-                  <span className="text-lg font-semibold text-slate-900">BookMart</span>
+                  <span className="text-lg font-semibold text-slate-900">Book<span className="text-amber-600">Store</span></span>
                 </div>
                 <button type="button" onClick={() => setMobileOpen(false)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100">
                   <FiX className="h-4 w-4" />

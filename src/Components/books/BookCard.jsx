@@ -32,7 +32,7 @@ export default function BookCard({ book, onAddToCart }) {
             <h3 className="text-xl font-semibold text-foreground">{book.title}</h3>
             <p className="mt-1 text-sm text-muted-foreground">by {book.author}</p>
           </div>
-          <Badge className="bg-amber-50 text-amber-700 ring-amber-200">${book.price.toFixed(2)}</Badge>
+          <Badge className="bg-amber-50 text-amber-700 ring-amber-200">৳{book.price.toFixed(2)}</Badge>
         </div>
 
         <div className="flex items-center justify-between text-sm text-muted-foreground">
