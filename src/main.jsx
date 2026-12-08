@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 
 import { CartProvider } from '@/context/CartContext';
+import { BooksProvider } from '@/context/BooksContext';
 import './index.css';
 import { router } from './Routes/routes.jsx';
 import AuthProvider from './context/AuthProvider';
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')).render(
   <AuthProvider>
 
     <CartProvider>
-      <RouterProvider router={router} />
+      <BooksProvider>
+        <RouterProvider router={router} />
+      </BooksProvider>
     </CartProvider>
   </AuthProvider>
   </StrictMode>

@@ -18,7 +18,7 @@ import {
 } from 'react-icons/fi';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
-import { featuredBooks } from '@/data/mockBooks';
+import { useBooks } from '@/context/useBooks';
 import { useCart } from '@/context/CartContext';
 import './BookDetails.css';
 
@@ -47,14 +47,17 @@ function loadBookReviews(storageKey) {
 
 export default function BookDetailsPage() {
   const { id } = useParams();
-  const book = featuredBooks.find((item) => String(item.id) === id);
+  const { books, loading, error } = useBooks();
+  const book = books.find((item) => String(item.id) === id);
 
+  if (loading) return <p className="py-16 text-center text-slate-600">Loading book…</p>;
+  if (error) return <p className="py-16 text-center text-red-700" role="alert">{error}</p>;
   if (!book) return <Navigate to="/books" replace />;
 
-  return <BookDetailsContent key={book.id} book={book} />;
+  return <BookDetailsContent key={book.id} book={book} books={books} />;
 }
 
-function BookDetailsContent({ book }) {
+function BookDetailsContent({ book, books }) {
   const navigate = useNavigate();
   const { addToCart, toastMessage } = useCart();
   const [quantity, setQuantity] = useState(1);
@@ -68,12 +71,13 @@ function BookDetailsContent({ book }) {
   const { reviews: bookReviews, message: reviewMessage } = reviewState;
 
   const galleryImages = book.galleryImages;
-  const relatedBooks = featuredBooks.filter((item) => item.id !== book.id);
+  const relatedBooks = books.filter((item) => item.id !== book.id).slice(0, 4);
   const currentImage = galleryImages[activeImage];
   const reviewStorageKey = `book-reviews-${book.id}`;
   const averageRating = bookReviews.length
     ? bookReviews.reduce((total, review) => total + review.rating, 0) / bookReviews.length
-    : book.rating;
+    : 0;
+  const inStock = book.isStock && book.quantity > 0;
 
   const addBookToCart = () => addToCart(book, quantity);
   const submitReview = (event) => {
@@ -138,15 +142,23 @@ function BookDetailsContent({ book }) {
               ))}
             </div>
             <div className="book-cover-wrap">
-              {book.isBestSeller && <span className="best-seller"><FiStar /> Best Seller</span>}
-              <img className="book-cover" src={currentImage} alt={`Cover of ${book.title}`} />
+              {currentImage
+                ? (
+                  <img
+                    className="book-cover"
+                    src={currentImage}
+                    alt={`Cover of ${book.title}`}
+                    onError={() => setActiveImage((current) => current + 1)}
+                  />
+                )
+                : <div className="flex h-full items-center justify-center px-6 text-center text-white">No cover image available</div>}
             </div>
           </div>
 
           <div className="product-info">
             <span className="category-chip">{book.category}</span>
             <h1>{book.title}</h1>
-            <p className="book-author">by <strong>{book.author}</strong> <FiCheckCircle aria-label="Verified author" /></p>
+            <p className="book-author">by <strong>{book.author}</strong></p>
 
             <div className="rating-line">
               <span className="rating-stars" aria-label={`${averageRating.toFixed(1)} out of 5 stars`}>
@@ -164,39 +176,32 @@ function BookDetailsContent({ book }) {
               </button>
             </div>
 
-            <div className="price-line">
-              <strong>৳{book.price.toFixed(2)}</strong>
-              <del>৳{book.originalPrice.toFixed(2)}</del>
-              <span>{book.discountPercent}% OFF</span>
-            </div>
+            <div className="price-line"><strong>৳{book.price.toFixed(2)}</strong></div>
             <p className="book-description">{book.description}</p>
 
             <div className="book-specs">
               <div><FiBookOpen /><span>Author:</span><strong>{book.author}</strong></div>
-              <div><FiBookOpen /><span>ISBN:</span><strong>{book.isbn}</strong></div>
               <div><FiBookOpen /><span>Category:</span><strong>{book.category}</strong></div>
-              <div><FiCheckCircle /><span>Stock:</span><strong className={book.stock > 0 ? 'in-stock' : 'out-of-stock'}>{book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}</strong></div>
-              <div><FiBookOpen /><span>Publisher:</span><strong>{book.publisher}</strong></div>
-              <div><FiBookOpen /><span>Publisher ID:</span><strong>{book.publisherId}</strong></div>
+              <div><FiCheckCircle /><span>Availability:</span><strong className={inStock ? 'in-stock' : 'out-of-stock'}>{inStock ? `${book.quantity} in stock` : 'Out of stock'}</strong></div>
             </div>
 
             <div className="purchase-actions">
               <div className="quantity-control" aria-label="Quantity">
-                <button type="button" disabled={book.stock === 0} onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Decrease quantity">
+                <button type="button" disabled={!inStock} onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Decrease quantity">
                   <FiMinus />
                 </button>
                 <span aria-live="polite">{quantity}</span>
-                <button type="button" disabled={book.stock === 0 || quantity >= book.stock} onClick={() => setQuantity((value) => Math.min(book.stock, value + 1))} aria-label="Increase quantity">
+                <button type="button" disabled={!inStock || quantity >= book.quantity} onClick={() => setQuantity((value) => Math.min(book.quantity, value + 1))} aria-label="Increase quantity">
                   <FiPlus />
                 </button>
               </div>
-              <button type="button" className="primary-buy-button" onClick={addBookToCart} disabled={book.stock === 0}>
-                <FiShoppingCart /> {book.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+              <button type="button" className="primary-buy-button" onClick={addBookToCart} disabled={!inStock}>
+                <FiShoppingCart /> {inStock ? 'Add to Cart' : 'Out of Stock'}
               </button>
               <button
                 type="button"
                 className="secondary-buy-button"
-                disabled={book.stock === 0}
+                disabled={!inStock}
                 onClick={() => {
                   addBookToCart();
                   navigate('/cart');
@@ -246,12 +251,8 @@ function BookDetailsContent({ book }) {
               {activeTab === 'Specifications' && (
                 <dl className="specification-list">
                   <div><dt>Author</dt><dd>{book.author}</dd></div>
-                  <div><dt>Publisher</dt><dd>{book.publisher}</dd></div>
-                  <div><dt>Publisher ID</dt><dd>{book.publisherId}</dd></div>
-                  <div><dt>Language</dt><dd>{book.language}</dd></div>
-                  <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>
                   <div><dt>Category</dt><dd>{book.category}</dd></div>
-                  <div><dt>Stock</dt><dd>{book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}</dd></div>
+                  <div><dt>Availability</dt><dd>{inStock ? `${book.quantity} in stock` : 'Out of stock'}</dd></div>
                 </dl>
               )}
               {activeTab === 'Customer Reviews' && (
@@ -350,7 +351,9 @@ function BookDetailsContent({ book }) {
           <div className="related-books">
             {relatedBooks.map((relatedBook) => (
               <Link to={`/books/${relatedBook.id}`} className="related-book" key={relatedBook.id}>
-                <img src={relatedBook.image} alt={relatedBook.title} />
+                {relatedBook.image
+                  ? <img src={relatedBook.image} alt={relatedBook.title} />
+                  : <span className="related-book-placeholder">{relatedBook.title.slice(0, 1)}</span>}
                 <strong>{relatedBook.title}</strong>
                 <span>{relatedBook.author}</span>
                 <b>৳{relatedBook.price.toFixed(2)}</b>

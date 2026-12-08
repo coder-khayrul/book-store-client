@@ -1,23 +1,21 @@
-import { useNavigate } from 'react-router';
-
 import CategoriesSection from '@/Components/home/CategoriesSection';
 import FeaturedBooks from '@/Components/home/FeaturedBooks';
 import HeroSection from '@/Components/home/HeroSection';
 import { useCart } from '@/context/CartContext';
-import { categories, featuredBooks } from '@/data/mockBooks';
+import { useBooks } from '@/context/useBooks';
+import { getBookCategories } from '@/data/books';
 
 export default function Home() {
-  const navigate = useNavigate();
   const { addToCart, toastMessage } = useCart();
-
-  const handleAddToCart = (book) => {
-    addToCart(book);
-  };
+  const { books, loading, error } = useBooks();
+  const categories = getBookCategories(books);
 
   return (
     <main className="min-h-screen bg-background">
       <HeroSection />
-      <FeaturedBooks books={featuredBooks} onAddToCart={handleAddToCart} />
+      {loading && <p className="py-8 text-center text-slate-600">Loading books…</p>}
+      {error && <p className="py-8 text-center text-red-700" role="alert">{error}</p>}
+      {!loading && !error && <FeaturedBooks books={books.slice(0, 4)} onAddToCart={addToCart} />}
       <CategoriesSection categories={categories} />
 
       {toastMessage ? (
