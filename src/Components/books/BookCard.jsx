@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { FiTag } from 'react-icons/fi';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -22,7 +23,8 @@ export default function BookCard({ book, onAddToCart }) {
         ) : <div className="flex h-full items-center justify-center text-5xl font-semibold text-amber-800">{book.title.slice(0, 1)}</div>}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-slate-900/5 to-transparent" />
 
-        <div className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/25 px-3 py-1 text-xs font-medium text-slate-800 backdrop-blur-sm">
+        <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[oklch(42%_0.11_55)] px-3 py-1.5 text-xs font-semibold tracking-wide text-white shadow-[0_4px_14px_rgba(15,23,42,0.3)] transition-all duration-300 group-hover:bg-[oklch(36%_0.12_55)]">
+          <FiTag className="h-3.5 w-3.5 text-[oklch(85%_0.12_78)]" aria-hidden="true" />
           {book.category}
         </div>
 
