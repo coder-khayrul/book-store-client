@@ -2,9 +2,11 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 import BookCard from '@/Components/books/BookCard';
+import PageHeader from '@/Components/PageHeader';
 import { useCart } from '@/context/CartContext';
 import { useBooks } from '@/context/useBooks';
 import { getBookCategories } from '@/data/books';
+import { FiBookOpen } from 'react-icons/fi';
 
 export default function BooksPage() {
   const { books, loading, error } = useBooks();
@@ -33,10 +35,18 @@ export default function BooksPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold text-slate-900">Books</h1>
-      <p className="mt-3 text-slate-600">Browse the books available in our store.</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+    <main>
+      <PageHeader
+        title="Books"
+        description="Browse the books available in our store and discover your next great read."
+        breadcrumbs={[
+          { label: 'Home', to: '/' },
+          { label: 'Books' },
+        ]}
+        icon={FiBookOpen}
+      />
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className="sr-only" htmlFor="book-search">Search books</label>
         <input
           id="book-search"
@@ -69,6 +79,7 @@ export default function BooksPage() {
           </div>
         ) : <p className="py-12 text-center text-slate-600">No books match your search.</p>
       )}
+      </div>
     </main>
   );
 }

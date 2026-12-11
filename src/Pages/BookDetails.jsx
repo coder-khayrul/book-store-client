@@ -143,15 +143,10 @@ function BookDetailsContent({ book, books }) {
             </div>
             <div className="book-cover-wrap">
               {currentImage
-                ? (
-                  <img
-                    className="book-cover"
-                    src={currentImage}
-                    alt={`Cover of ${book.title}`}
-                    onError={() => setActiveImage((current) => current + 1)}
-                  />
-                )
-                : <div className="flex h-full items-center justify-center px-6 text-center text-white">No cover image available</div>}
+                ? <img className="book-cover" src={currentImage} alt={book.title} />
+                : <span className="book-cover-placeholder" aria-label={`No cover image available for ${book.title}`}>
+                  {book.title.slice(0, 1)}
+                </span>}
             </div>
           </div>
 

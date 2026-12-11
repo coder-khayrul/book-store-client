@@ -13,7 +13,7 @@ function parseGalleryImages(value) {
 
 export function normalizeBook(row) {
   const galleryImages = parseGalleryImages(row.gallery_images);
-  const images = [...new Set([row.image, row.cover_image, ...galleryImages]
+  const images = [...new Set([row.image, ...galleryImages]
     .filter((image) => typeof image === 'string' && image.length > 0))];
   const image = images[0] || '';
 
