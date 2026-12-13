@@ -33,15 +33,19 @@ const SheetTrigger = ({ children, onClick, ...props }) => (
 );
 
 const SheetContent = ({ open, onOpenChange, side = 'right', className, children }) => {
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed inset-0 z-50 flex transition-opacity duration-300 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+    >
       <div className="absolute inset-0 bg-slate-950/40" onClick={() => onOpenChange?.(false)} />
       <div
         className={cn(
-          'relative ml-auto flex h-full w-full max-w-sm flex-col border-l bg-background p-6 shadow-xl',
-          side === 'right' ? 'ml-auto' : 'mr-auto',
+          'relative flex h-full w-full max-w-sm flex-col border-l bg-background p-6 shadow-xl transition-transform duration-300 ease-out',
+          side === 'right'
+            ? `ml-auto ${open ? 'translate-x-0' : 'translate-x-full'}`
+            : `mr-auto ${open ? 'translate-x-0' : '-translate-x-full'}`,
           className
         )}
       >

@@ -21,7 +21,7 @@ function loadWishlist(uid) {
 export function CartProvider({ children }) {
   const { user } = useContext(AuthContext) ?? {};
   const [cartState, setCartState] = useState({ uid: null, items: [] });
-  const [toastMessage, setToastMessage] = useState('');
+  const [toastMessage, setToastMessage] = useState(null);
   const items = useMemo(
     () => (cartState.uid === user?.uid ? cartState.items : []),
     [cartState, user?.uid]
@@ -34,11 +34,15 @@ export function CartProvider({ children }) {
     if (!toastMessage) return undefined;
 
     const timeoutId = window.setTimeout(() => {
-      setToastMessage('');
+      setToastMessage(null);
     }, 2200);
 
     return () => window.clearTimeout(timeoutId);
   }, [toastMessage]);
+
+  const showToast = (message, book = null) => {
+    setToastMessage({ message, book });
+  };
 
   const addToCart = (book, quantity = 1) => {
     if (!user?.uid) return false;
@@ -51,7 +55,7 @@ export function CartProvider({ children }) {
       || quantity < 1
       || requestedQuantity > availableQuantity
     ) {
-      setToastMessage(`Only ${availableQuantity} copies of ${book.title} are available`);
+      showToast(`Only ${availableQuantity} copies of ${book.title} are available`);
       return false;
     }
 
@@ -74,7 +78,10 @@ export function CartProvider({ children }) {
       };
     });
 
-    setToastMessage(`${quantity > 1 ? `${quantity} copies of ` : ''}${book.title} added to cart`);
+    showToast(
+      quantity > 1 ? `${quantity} copies added to cart` : 'Added to cart',
+      book,
+    );
     return true;
   };
 
@@ -116,7 +123,7 @@ export function CartProvider({ children }) {
   const toggleWishlist = (book) => {
     if (!user?.uid) return false;
     if (wishlistState.error) {
-      setToastMessage(wishlistState.error);
+      showToast(wishlistState.error);
       return false;
     }
 
@@ -130,11 +137,11 @@ export function CartProvider({ children }) {
         JSON.stringify(nextBookIds),
       );
     } catch {
-      setToastMessage('Your wishlist could not be saved. Check your browser storage and try again.');
+      showToast('Your wishlist could not be saved. Check your browser storage and try again.');
       return false;
     }
 
-    setToastMessage(
+    showToast(
       nextBookIds.includes(book.id)
         ? `${book.title} added to your wishlist`
         : `${book.title} removed from your wishlist`,

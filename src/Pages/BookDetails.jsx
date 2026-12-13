@@ -64,7 +64,6 @@ function BookDetailsContent({ book, books }) {
   const { user } = useContext(AuthContext) ?? {};
   const {
     addToCart,
-    toastMessage,
     isWishlisted,
     toggleWishlist,
     wishlistError: storedWishlistError,
@@ -399,7 +398,6 @@ function BookDetailsContent({ book, books }) {
           </button>
         </section>
       </div>
-      {toastMessage && <div className="book-toast" role="status">{toastMessage}</div>}
     </main>
   );
 }

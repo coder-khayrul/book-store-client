@@ -11,6 +11,7 @@ import {
 import { useContext, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 
+import CartDrawer from '@/Components/CartDrawer';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -30,6 +31,7 @@ const Header = () => {
   const { user, logOutUser } = useContext(AuthContext) ?? {};
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const isLoggedIn = Boolean(user);
 
   const handleFiSearch = (event) => {
@@ -52,7 +54,8 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-white/85 backdrop-blur-xl">
+    <>
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-white/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-sm">
@@ -104,9 +107,9 @@ const Header = () => {
 
           <button
             type="button"
-            onClick={() => navigate('/cart')}
+            onClick={() => setCartOpen(true)}
             className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-            aria-label="View cart"
+            aria-label="Open cart"
           >
             <FiShoppingCart className="h-4 w-4" />
             {itemCount > 0 ? (
@@ -224,7 +227,9 @@ const Header = () => {
           </Sheet>
         </div>
       </div>
-    </header>
+      </header>
+      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+    </>
   );
 };
 
