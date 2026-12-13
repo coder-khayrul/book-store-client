@@ -5,6 +5,7 @@ import { createBrowserRouter } from 'react-router';
 import BookDetailsPage from '@/Pages/BookDetails';
 import BooksPage from '@/Pages/Books';
 import CartPage from '@/Pages/Cart';
+import AuthorsPage from '@/Pages/Authors';
 import CategoriesPage from '@/Pages/Categories';
 import DashboardPage from '@/Pages/Dashboard';
 import Home from '@/Pages/Home';
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { index: true, Component: Home },
       { path: 'books', Component: BooksPage },
       { path: 'books/:id', Component: BookDetailsPage },
+      { path: 'authors', Component: AuthorsPage },
       { path: 'categories', Component: CategoriesPage },
       { path: 'cart', Component: CartPage },
       { path: 'dashboard', Component: DashboardPage },

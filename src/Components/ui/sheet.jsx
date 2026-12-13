@@ -37,7 +37,7 @@ const SheetContent = ({ open, onOpenChange, side = 'right', className, children 
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`fixed inset-0 z-50 flex transition-opacity duration-300 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      className={`fixed inset-0 z-50 flex overflow-x-clip transition-opacity duration-300 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
       <div className="absolute inset-0 bg-slate-950/40" onClick={() => onOpenChange?.(false)} />
       <div

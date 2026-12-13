@@ -25,6 +25,7 @@ const navItems = [
   { label: 'Home', to: '/' },
   { label: 'Books', to: '/books' },
   { label: 'Categories', to: '/categories' },
+  { label: 'Authors', to: '/authors' },
 ];
 
 function ProfileMenu({ user, onLogout, onDashboard, mobile = false }) {
