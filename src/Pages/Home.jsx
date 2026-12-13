@@ -1,6 +1,8 @@
 import CategoriesSection from '@/Components/home/CategoriesSection';
 import FeaturedBooks from '@/Components/home/FeaturedBooks';
 import HeroSection from '@/Components/home/HeroSection';
+import NewArrivalsSection from '@/Components/home/NewArrivalsSection';
+import StoreStatsSection from '@/Components/home/StoreStatsSection';
 import { useCart } from '@/context/CartContext';
 import { useBooks } from '@/context/useBooks';
 import { getBookCategories } from '@/data/books';
@@ -8,16 +10,20 @@ import { getBookCategories } from '@/data/books';
 export default function Home() {
   const { addToCart } = useCart();
   const { books, loading, error } = useBooks();
-  const categories = getBookCategories(books);
+  const categories = getBookCategories(books)
+    .sort((first, second) => second.count - first.count || first.name.localeCompare(second.name))
+    .slice(0, 6);
+  const newArrivalBooks = books.slice(0, 8);
 
   return (
     <main className="min-h-screen bg-background">
       <HeroSection />
-      {loading && <p className="py-8 text-center text-slate-600">Loading books…</p>}
-      {error && <p className="py-8 text-center text-red-700" role="alert">{error}</p>}
+      <CategoriesSection categories={categories} loading={loading} error={error} />
       {!loading && !error && <FeaturedBooks books={books.slice(0, 4)} onAddToCart={addToCart} />}
-      <CategoriesSection categories={categories} />
-
+      {!loading && !error && newArrivalBooks.length > 0 && (
+        <NewArrivalsSection books={newArrivalBooks} onAddToCart={addToCart} />
+      )}
+      <StoreStatsSection />
     </main>
   );
 }
