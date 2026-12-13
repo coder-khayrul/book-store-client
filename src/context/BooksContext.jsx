@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { fetchBooks } from '@/data/books';
+import { fetchBooks, fetchCategories } from '@/data/books';
 import { updateBookLove } from '@/data/weeklyFeaturedBooks';
 import BooksContext from '@/context/bookStoreContext';
 
@@ -25,6 +25,7 @@ function loadLikedBookIds() {
 
 export function BooksProvider({ children }) {
   const [books, setBooks] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [likedBooks, setLikedBooks] = useState(loadLikedBookIds);
@@ -35,9 +36,12 @@ export function BooksProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    fetchBooks()
-      .then((loadedBooks) => {
-        if (active) setBooks(loadedBooks);
+    Promise.all([fetchBooks(), fetchCategories()])
+      .then(([loadedBooks, loadedCategories]) => {
+        if (active) {
+          setBooks(loadedBooks);
+          setCategories(loadedCategories);
+        }
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -72,6 +76,27 @@ export function BooksProvider({ children }) {
 
   const isBookLiked = (bookId) => likedBooks.bookIds.includes(bookId);
   const isBookLovePending = (bookId) => pendingBookIds.includes(bookId);
+  const upsertBook = (book) => {
+    setBooks((currentBooks) => {
+      const exists = currentBooks.some((currentBook) => currentBook.id === book.id);
+      const nextBooks = exists
+        ? currentBooks.map((currentBook) => (currentBook.id === book.id ? book : currentBook))
+        : [...currentBooks, book];
+      return nextBooks.sort((first, second) => second.id - first.id);
+    });
+  };
+  const removeBook = (bookId) => {
+    setBooks((currentBooks) => currentBooks.filter((book) => book.id !== bookId));
+  };
+  const upsertCategory = (category) => {
+    setCategories((currentCategories) => [
+      ...currentCategories.filter((item) => item.id !== category.id),
+      category,
+    ].sort((first, second) => first.name.localeCompare(second.name)));
+  };
+  const removeCategory = (categoryId) => {
+    setCategories((currentCategories) => currentCategories.filter((item) => item.id !== categoryId));
+  };
 
   const toggleBookLove = async (book, idToken) => {
     if (likedBooks.error) throw new Error(likedBooks.error);
@@ -135,12 +160,17 @@ export function BooksProvider({ children }) {
     <BooksContext.Provider
       value={{
         books,
+        categories,
         loading,
         error,
         isBookLiked,
         isBookLovePending,
         likeStorageError: likedBooks.error,
         toggleBookLove,
+        upsertBook,
+        removeBook,
+        upsertCategory,
+        removeCategory,
       }}
     >
       {children}

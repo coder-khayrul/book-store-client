@@ -50,15 +50,62 @@ export async function fetchBooks() {
   return rows.map(normalizeBook);
 }
 
-export function getBookCategories(books) {
+function slugifyCategory(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export async function fetchCategories() {
+  const response = await fetch(`${apiBaseUrl}/categories`);
+  if (!response.ok) {
+    throw new Error(`Could not load categories (HTTP ${response.status}).`);
+  }
+
+  const rows = await response.json();
+  if (!Array.isArray(rows)) {
+    throw new Error('The categories API returned an invalid response.');
+  }
+
+  return rows.map((row) => {
+    const id = Number(row.categoryId);
+    const count = Number(row.bookCount);
+    if (
+      !Number.isSafeInteger(id)
+      || id < 1
+      || typeof row.name !== 'string'
+      || !Number.isSafeInteger(count)
+      || count < 0
+    ) {
+      throw new Error('The categories API returned an invalid category.');
+    }
+
+    return {
+      id,
+      name: row.name,
+      slug: slugifyCategory(row.name),
+      count,
+      description: `Browse books in ${row.name}.`,
+    };
+  });
+}
+
+export function getBookCategories(books, availableCategories = []) {
+  if (availableCategories.length > 0) {
+    return availableCategories.map((category) => ({
+      ...category,
+      count: books.filter(
+        (book) => book.category?.toLowerCase() === category.name.toLowerCase(),
+      ).length,
+    }));
+  }
+
   const counts = new Map();
   books.forEach(({ category }) => {
-    counts.set(category, (counts.get(category) || 0) + 1);
+    if (category) counts.set(category, (counts.get(category) || 0) + 1);
   });
 
   return Array.from(counts, ([name, count]) => ({
     name,
-    slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    slug: slugifyCategory(name),
     count,
     description: `Browse books in ${name}.`,
   }));

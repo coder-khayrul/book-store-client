@@ -9,8 +9,8 @@ import { getBookCategories } from '@/data/books';
 
 export default function Home() {
   const { addToCart } = useCart();
-  const { books, loading, error } = useBooks();
-  const categories = getBookCategories(books)
+  const { books, categories: availableCategories, loading, error } = useBooks();
+  const categories = getBookCategories(books, availableCategories)
     .sort((first, second) => second.count - first.count || first.name.localeCompare(second.name))
     .slice(0, 6);
   const newArrivalBooks = books.slice(0, 8);

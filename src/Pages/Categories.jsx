@@ -5,7 +5,8 @@ import { getBookCategories } from '@/data/books';
 import { FiGrid } from 'react-icons/fi';
 
 export default function CategoriesPage() {
-  const { books, loading, error } = useBooks();
+  const { books, categories: availableCategories, loading, error } = useBooks();
+  const categories = getBookCategories(books, availableCategories);
 
   return (
     <main>
@@ -23,7 +24,7 @@ export default function CategoriesPage() {
         {error && <p className="mt-3 text-red-700" role="alert">{error}</p>}
       </div>
       {!loading && !error && (
-        <CategoriesSection categories={getBookCategories(books)} showViewAll={false} />
+        <CategoriesSection categories={categories} showViewAll={false} />
       )}
     </main>
   );

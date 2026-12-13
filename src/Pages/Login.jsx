@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { LuGlobe } from 'react-icons/lu';
+import { FcGoogle } from 'react-icons/fc';
 import { useLocation, useNavigate } from 'react-router';
 
 import AuthShell from '@/Components/auth/AuthShell';
@@ -95,8 +95,8 @@ export default function LoginPage() {
           size="lg"
           className="group h-12 w-full justify-center gap-3 rounded-2xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-900 hover:shadow-[0_12px_28px_rgba(217,119,6,0.18)] focus-visible:ring-4 focus-visible:ring-amber-100"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 text-amber-700 shadow-inner shadow-amber-200/60 transition-transform duration-200 group-hover:scale-105">
-            <LuGlobe className="h-4 w-4" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <FcGoogle className="h-5 w-5" aria-hidden="true" />
           </span>
           Continue with Google
         </Button>

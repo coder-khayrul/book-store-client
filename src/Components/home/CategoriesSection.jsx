@@ -133,7 +133,7 @@ export default function CategoriesSection({
           </div>
         ) : (
           <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-600">
-            Categories will appear here when books are available.
+            No categories are available yet.
           </p>
         )}
       </div>

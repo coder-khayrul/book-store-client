@@ -7,6 +7,7 @@ import {
   LuLock,
   LuMail,
 } from 'react-icons/lu';
+import { FcGoogle } from 'react-icons/fc';
 import {
   FiUser
 } from 'react-icons/fi';
@@ -133,7 +134,10 @@ export default function RegisterForm({ onSubmit, onGoogleLogin, loading, authErr
             or
             <span className="h-px flex-1 bg-slate-200" />
           </div>
-          <Button type="button" onClick={onGoogleLogin} disabled={loading} variant="outline" size="lg" className="h-12 w-full justify-center gap-3 rounded-2xl border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-amber-200 hover:bg-amber-50">
+          <Button type="button" onClick={onGoogleLogin} disabled={loading} variant="outline" size="lg" className="group h-12 w-full justify-center gap-3 rounded-2xl border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-amber-200 hover:bg-amber-50">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+              <FcGoogle className="h-5 w-5" aria-hidden="true" />
+            </span>
             Continue with Google
           </Button>
         </div>

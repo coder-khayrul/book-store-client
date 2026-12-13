@@ -6,11 +6,12 @@ import {
   FiLogOut,
   FiMenu,
   FiSearch,
+  FiShield,
   FiShoppingCart,
   FiUser,
   FiX,
 } from 'react-icons/fi';
-import { useContext, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 
 import CartDrawer from '@/Components/CartDrawer';
@@ -20,6 +21,7 @@ import { Input } from '@/Components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/Components/ui/sheet';
 import { AuthContext } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
+import { checkAdminAccess } from '@/data/admin';
 
 const navItems = [
   { label: 'Home', to: '/' },
@@ -28,7 +30,7 @@ const navItems = [
   { label: 'Authors', to: '/authors' },
 ];
 
-function ProfileMenu({ user, onLogout, onDashboard, mobile = false }) {
+function ProfileMenu({ user, onLogout, onDashboard, onAdminDashboard, isAdmin = false, mobile = false }) {
   const menuRef = useRef(null);
   const initials = (user.displayName?.[0] || user.email?.[0] || 'U').toUpperCase();
   const closeMenu = () => {
@@ -65,6 +67,19 @@ function ProfileMenu({ user, onLogout, onDashboard, mobile = false }) {
       <div className={`z-[70] rounded-2xl border border-amber-100 bg-white p-2 shadow-xl ${
         mobile ? 'mt-2 w-full' : 'absolute right-0 top-full mt-2 w-52'
       }`}>
+        {isAdmin && (
+          <Link
+            to="/admin"
+            onClick={() => {
+              closeMenu();
+              if (onAdminDashboard) onAdminDashboard();
+            }}
+            className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-900"
+          >
+            <FiShield className="h-4 w-4 text-amber-700" aria-hidden="true" />
+            Admin dashboard
+          </Link>
+        )}
         <Link
           to="/dashboard"
           onClick={() => {
@@ -74,7 +89,7 @@ function ProfileMenu({ user, onLogout, onDashboard, mobile = false }) {
           className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-900"
         >
           <FiGrid className="h-4 w-4 text-amber-700" aria-hidden="true" />
-          Go to dashboard
+          {isAdmin ? 'Customer dashboard' : 'Go to dashboard'}
         </Link>
         <button
           type="button"
@@ -99,7 +114,27 @@ const Header = () => {
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [adminAccess, setAdminAccess] = useState({ userId: null, allowed: false });
   const isLoggedIn = Boolean(user);
+  const isAdmin = Boolean(user && adminAccess.userId === user.uid && adminAccess.allowed);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) return () => { active = false; };
+
+    user.getIdToken()
+      .then(checkAdminAccess)
+      .then((hasAdminAccess) => {
+        if (active) setAdminAccess({ userId: user.uid, allowed: hasAdminAccess });
+      })
+      .catch((error) => {
+        if (active) console.error('Could not check admin access:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const handleFiSearch = (event) => {
     event.preventDefault();
@@ -172,23 +207,25 @@ const Header = () => {
             <FiSearch className="h-4 w-4" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-            aria-label="Open cart"
-          >
-            <FiShoppingCart className="h-4 w-4" />
-            {itemCount > 0 ? (
-              <Badge className="absolute -right-1 -top-1 min-h-5 min-w-5 rounded-full bg-amber-500 px-1.5 text-[10px] text-white ring-2 ring-white">
-                {itemCount}
-              </Badge>
-            ) : null}
-          </button>
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              aria-label="Open cart"
+            >
+              <FiShoppingCart className="h-4 w-4" />
+              {itemCount > 0 ? (
+                <Badge className="absolute -right-1 -top-1 min-h-5 min-w-5 rounded-full bg-amber-500 px-1.5 text-[10px] text-white ring-2 ring-white">
+                  {itemCount}
+                </Badge>
+              ) : null}
+            </button>
+          )}
 
           {isLoggedIn ? (
             <div className="hidden items-center gap-3 lg:flex">
-              <ProfileMenu user={user} onLogout={handleFiLogOut} />
+              <ProfileMenu user={user} onLogout={handleFiLogOut} isAdmin={isAdmin} />
             </div>
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
@@ -231,16 +268,20 @@ const Header = () => {
                     {item.label}
                   </NavLink>
                 ))}
-                <NavLink to="/cart" onClick={() => setMobileOpen(false)} className="flex items-center rounded-2xl px-3 py-3 text-base font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                  Cart {itemCount > 0 ? `(${itemCount})` : ''}
-                </NavLink>
+                {isLoggedIn && (
+                  <NavLink to="/cart" onClick={() => setMobileOpen(false)} className="flex items-center rounded-2xl px-3 py-3 text-base font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                    Cart {itemCount > 0 ? `(${itemCount})` : ''}
+                  </NavLink>
+                )}
 
                 {isLoggedIn ? (
                   <div className="pt-3">
                     <ProfileMenu
                       user={user}
                       mobile
+                      isAdmin={isAdmin}
                       onDashboard={() => setMobileOpen(false)}
+                      onAdminDashboard={() => setMobileOpen(false)}
                       onLogout={() => {
                         setMobileOpen(false);
                         handleFiLogOut();

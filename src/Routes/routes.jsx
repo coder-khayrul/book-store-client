@@ -7,6 +7,7 @@ import BooksPage from '@/Pages/Books';
 import CartPage from '@/Pages/Cart';
 import AuthorsPage from '@/Pages/Authors';
 import CategoriesPage from '@/Pages/Categories';
+import AdminDashboardPage from '@/Pages/AdminDashboard';
 import DashboardPage from '@/Pages/Dashboard';
 import Home from '@/Pages/Home';
 import LoginPage from '@/Pages/Login';
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: 'categories', Component: CategoriesPage },
       { path: 'cart', Component: CartPage },
       { path: 'dashboard', Component: DashboardPage },
+      { path: 'admin', Component: AdminDashboardPage },
       { path: 'login', Component: LoginPage },
       { path: 'register', Component: RegisterPage },
       { path: 'profile', Component: ProfilePage },

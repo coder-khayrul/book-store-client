@@ -9,21 +9,21 @@ import { getBookCategories } from '@/data/books';
 import { FiBookOpen } from 'react-icons/fi';
 
 export default function BooksPage() {
-  const { books, loading, error } = useBooks();
+  const { books, categories: availableCategories, loading, error } = useBooks();
+  const categories = getBookCategories(books, availableCategories);
   const { addToCart } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') || '';
   const selectedCategory = searchParams.get('category') || '';
   const requestedPage = Number(searchParams.get('page') || '1');
-  const categories = getBookCategories(books);
   const filteredBooks = useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
     return books.filter((book) => {
       const matchesSearch = !searchTerm
         || [book.title, book.author, book.description, book.category]
-          .some((value) => value.toLowerCase().includes(searchTerm));
+          .some((value) => String(value || '').toLowerCase().includes(searchTerm));
       const matchesCategory = !selectedCategory
-        || book.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === selectedCategory;
+        || String(book.category || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === selectedCategory;
       return matchesSearch && matchesCategory;
     });
   }, [books, search, selectedCategory]);
