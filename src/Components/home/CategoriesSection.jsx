@@ -7,7 +7,7 @@ import {
   LuMicroscope,
   LuSparkles,
 } from 'react-icons/lu';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { Button } from '@/Components/ui/button';
 
@@ -73,7 +73,12 @@ function CategorySkeleton() {
   );
 }
 
-export default function CategoriesSection({ categories, loading = false, error = '' }) {
+export default function CategoriesSection({
+  categories,
+  loading = false,
+  error = '',
+  showViewAll = true,
+}) {
   const navigate = useNavigate();
 
   return (
@@ -94,15 +99,17 @@ export default function CategoriesSection({ categories, loading = false, error =
               The most-loved shelves in our store, with something new to discover in every category.
             </p>
           </div>
-          <Link to="/categories" className="shrink-0">
+          {showViewAll && (
             <Button
+              type="button"
               variant="outline"
+              onClick={() => navigate('/categories')}
               className="category-border-run h-11 gap-2 rounded-full px-5 text-amber-900 shadow-sm"
             >
               View all categories
               <LuArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-          </Link>
+          )}
         </div>
 
         {error ? (

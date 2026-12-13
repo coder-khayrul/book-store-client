@@ -13,6 +13,10 @@ function parseGalleryImages(value) {
 
 export function normalizeBook(row) {
   const galleryImages = parseGalleryImages(row.gallery_images);
+  const loveCount = Number(row.love_count ?? 0);
+  if (!Number.isSafeInteger(loveCount) || loveCount < 0) {
+    throw new Error('A book has an invalid love count.');
+  }
   const images = [...new Set([row.image, ...galleryImages]
     .filter((image) => typeof image === 'string' && image.length > 0))];
   const image = images[0] || '';
@@ -28,6 +32,7 @@ export function normalizeBook(row) {
     quantity: Number(row.quantity),
     image,
     galleryImages: images,
+    loveCount,
   };
 }
 

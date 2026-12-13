@@ -1,21 +1,26 @@
 import { useContext, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { FiHeart, FiTag } from 'react-icons/fi';
+import { FiBookmark, FiHeart, FiTag } from 'react-icons/fi';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { AuthContext } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
+import { useBooks } from '@/context/useBooks';
 
 export default function BookCard({ book, onAddToCart }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useContext(AuthContext) ?? {};
   const { isWishlisted, toggleWishlist, wishlistError: storedWishlistError } = useCart();
+  const { isBookLiked, isBookLovePending, likeStorageError, toggleBookLove } = useBooks();
   const [imageIndex, setImageIndex] = useState(0);
   const [wishlistError, setWishlistError] = useState('');
+  const [loveError, setLoveError] = useState('');
+  const [loveAnimationKey, setLoveAnimationKey] = useState(0);
   const image = book.galleryImages[imageIndex];
   const wishlisted = isWishlisted(book.id);
+  const isLiked = isBookLiked(book.id);
 
   const redirectToLogin = () => {
     navigate('/login', {
@@ -37,6 +42,22 @@ export default function BookCard({ book, onAddToCart }) {
       return;
     }
     setWishlistError(toggleWishlist(book) ? '' : 'Your wishlist could not be saved. Please try again.');
+  };
+
+  const handleLove = async () => {
+    setLoveError('');
+    if (!user) {
+      redirectToLogin();
+      return;
+    }
+
+    try {
+      const idToken = await user.getIdToken();
+      const result = await toggleBookLove(book, idToken);
+      if (result.liked) setLoveAnimationKey((current) => current + 1);
+    } catch (requestError) {
+      setLoveError(requestError.message || 'Your love could not be saved. Please try again.');
+    }
   };
 
   return (
@@ -67,13 +88,15 @@ export default function BookCard({ book, onAddToCart }) {
             wishlisted ? 'text-rose-600 hover:text-rose-700' : ''
           }`}
         >
-          <FiHeart className={wishlisted ? 'fill-current' : ''} aria-hidden="true" />
+          <FiBookmark className={wishlisted ? 'fill-current' : ''} aria-hidden="true" />
         </Button>
       </div>
 
       <div className="space-y-4 p-5">
-        {(wishlistError || storedWishlistError) && (
-          <p className="text-sm text-red-700" role="alert">{wishlistError || storedWishlistError}</p>
+        {(wishlistError || storedWishlistError || loveError || likeStorageError) && (
+          <p className="text-sm text-red-700" role="alert">
+            {wishlistError || storedWishlistError || loveError || likeStorageError}
+          </p>
         )}
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -83,8 +106,31 @@ export default function BookCard({ book, onAddToCart }) {
           <Badge className="bg-amber-50 text-amber-700 ring-amber-200">৳{book.price.toFixed(2)}</Badge>
         </div>
 
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
           <span>{book.category}</span>
+          <button
+            type="button"
+            onClick={handleLove}
+            disabled={isBookLovePending(book.id) || (Boolean(user) && Boolean(likeStorageError))}
+            aria-label={`${isLiked ? 'Remove love for' : 'Love'} ${book.title}; ${book.loveCount} loves`}
+            aria-pressed={isLiked}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-70 ${
+              isLiked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-600'
+            }`}
+          >
+            <span
+              key={loveAnimationKey}
+              className={`book-love-icon-wrap ${loveAnimationKey > 0 ? 'is-animating' : ''}`}
+            >
+              <FiHeart
+                className={`book-love-icon h-3.5 w-3.5 ${isLiked ? 'fill-current' : ''}`}
+                aria-hidden="true"
+              />
+            </span>
+            {book.loveCount}
+          </button>
+        </div>
+        <div className="text-sm text-muted-foreground">
           <span className={book.isStock && book.quantity > 0 ? 'text-emerald-700' : 'text-red-700'}>
             {book.isStock && book.quantity > 0 ? `${book.quantity} in stock` : 'Out of stock'}
           </span>

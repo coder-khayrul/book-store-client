@@ -22,7 +22,9 @@ export default function CategoriesPage() {
         {loading && <p className="mt-3 text-slate-600">Loading categories…</p>}
         {error && <p className="mt-3 text-red-700" role="alert">{error}</p>}
       </div>
-      {!loading && !error && <CategoriesSection categories={getBookCategories(books)} />}
+      {!loading && !error && (
+        <CategoriesSection categories={getBookCategories(books)} showViewAll={false} />
+      )}
     </main>
   );
 }

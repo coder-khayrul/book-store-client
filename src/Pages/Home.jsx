@@ -19,7 +19,7 @@ export default function Home() {
     <main className="min-h-screen bg-background">
       <HeroSection />
       <CategoriesSection categories={categories} loading={loading} error={error} />
-      {!loading && !error && <FeaturedBooks books={books.slice(0, 4)} onAddToCart={addToCart} />}
+      <FeaturedBooks onAddToCart={addToCart} />
       {!loading && !error && newArrivalBooks.length > 0 && (
         <NewArrivalsSection books={newArrivalBooks} onAddToCart={addToCart} />
       )}

@@ -27,7 +27,7 @@ export default function BooksPage() {
       return matchesSearch && matchesCategory;
     });
   }, [books, search, selectedCategory]);
-  const booksPerPage = 8;
+  const booksPerPage = 12;
   const pageCount = Math.max(1, Math.ceil(filteredBooks.length / booksPerPage));
   const currentPage = Number.isInteger(requestedPage)
     ? Math.min(Math.max(requestedPage, 1), pageCount)
