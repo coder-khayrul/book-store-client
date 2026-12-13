@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AuthContext } from './AuthContext';
-import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { auth } from '../Firebase/firebase.init';
 
 const AuthProvider = ({ children }) => {
@@ -8,6 +8,9 @@ const AuthProvider = ({ children }) => {
     //**-----FOR USER REGISTRATION-----
     const registerWithEmailPass = (email, password) => {
         return createUserWithEmailAndPassword(auth, email, password);
+    }
+    const sendVerificationEmail = (user) => {
+        return sendEmailVerification(user);
     }
     //**-----FOR USER LOGIN-----
     const loginWithEmailPass = (email, password) => {
@@ -44,6 +47,7 @@ const AuthProvider = ({ children }) => {
     const userInfo = {
         user,
         registerWithEmailPass,
+        sendVerificationEmail,
         signInWithGoogle,
         loginWithEmailPass,
         updateUserProfile,

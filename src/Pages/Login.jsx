@@ -1,17 +1,18 @@
 import { useContext, useState } from 'react';
 import { LuGlobe } from 'react-icons/lu';
+import { useLocation, useNavigate } from 'react-router';
 
 import AuthShell from '@/Components/auth/AuthShell';
 import LoginForm from '@/Components/auth/LoginForm';
 import { Button } from '@/Components/ui/button';
 import { AuthContext } from '@/context/AuthContext';
 
-import { useNavigate } from 'react-router';
 import Swal from 'sweetalert2'
 
 export default function LoginPage() {
   const { loginWithEmailPass, signInWithGoogle, resetPassword, setUser } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -22,7 +23,13 @@ export default function LoginPage() {
       const { user } = await loginWithEmailPass(email, password);
       setUser(user);
       await Swal.fire({ icon: 'success', title: `Welcome back${user.displayName ? `, ${user.displayName}` : ''}!`, text: 'Authentication complete.' });
-      navigate('/');
+      const returnTo = location.state?.from;
+      navigate(
+        typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')
+          ? returnTo
+          : '/',
+        { replace: true },
+      );
     } catch (error) {
       setAuthError(error.code === 'auth/invalid-credential' ? 'The email or password is incorrect.' : error.message);
     } finally {
@@ -37,7 +44,13 @@ export default function LoginPage() {
       const { user } = await signInWithGoogle();
       setUser(user);
       await Swal.fire({ icon: 'success', title: `Welcome${user.displayName ? `, ${user.displayName}` : ''}!`, text: 'Authentication complete.' });
-      navigate('/');
+      const returnTo = location.state?.from;
+      navigate(
+        typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')
+          ? returnTo
+          : '/',
+        { replace: true },
+      );
     } catch (error) {
       setAuthError(error.code === 'auth/popup-closed-by-user' ? 'The Google sign-in window was closed.' : error.message);
     } finally {

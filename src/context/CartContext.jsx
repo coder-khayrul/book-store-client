@@ -1,10 +1,34 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
+import { AuthContext } from '@/context/AuthContext';
+
 const CartContext = createContext(null);
 
+function loadWishlist(uid) {
+  try {
+    const savedWishlist = window.localStorage.getItem(`book-store-wishlist-${uid}`);
+    const bookIds = savedWishlist ? JSON.parse(savedWishlist) : [];
+    if (!Array.isArray(bookIds) || bookIds.some((bookId) => !Number.isSafeInteger(bookId))) {
+      throw new Error('Stored wishlist has an invalid format.');
+    }
+
+    return { bookIds, error: '' };
+  } catch {
+    return { bookIds: [], error: 'Your wishlist could not be loaded from this browser.' };
+  }
+}
+
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const { user } = useContext(AuthContext) ?? {};
+  const [cartState, setCartState] = useState({ uid: null, items: [] });
   const [toastMessage, setToastMessage] = useState('');
+  const items = useMemo(
+    () => (cartState.uid === user?.uid ? cartState.items : []),
+    [cartState, user?.uid]
+  );
+  const wishlistState = user?.uid
+    ? loadWishlist(user.uid)
+    : { bookIds: [], error: '' };
 
   useEffect(() => {
     if (!toastMessage) return undefined;
@@ -17,19 +41,105 @@ export function CartProvider({ children }) {
   }, [toastMessage]);
 
   const addToCart = (book, quantity = 1) => {
-    setItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.id === book.id);
+    if (!user?.uid) return false;
 
-      if (existingItem) {
-        return currentItems.map((item) =>
-          item.id === book.id ? { ...item, quantity: item.quantity + quantity } : item
-        );
+    const existingItem = items.find((item) => item.id === book.id);
+    const availableQuantity = existingItem?.availableQuantity ?? book.quantity;
+    const requestedQuantity = (existingItem?.quantity || 0) + quantity;
+    if (
+      !Number.isSafeInteger(quantity)
+      || quantity < 1
+      || requestedQuantity > availableQuantity
+    ) {
+      setToastMessage(`Only ${availableQuantity} copies of ${book.title} are available`);
+      return false;
+    }
+
+    setCartState((current) => {
+      const currentItems = current.uid === user.uid ? current.items : [];
+      const currentItem = currentItems.find((item) => item.id === book.id);
+
+      if (currentItem) {
+        return {
+          uid: user.uid,
+          items: currentItems.map((item) =>
+            item.id === book.id ? { ...item, quantity: item.quantity + quantity } : item
+          ),
+        };
       }
 
-      return [...currentItems, { ...book, quantity }];
+      return {
+        uid: user.uid,
+        items: [...currentItems, { ...book, availableQuantity: book.quantity, quantity }],
+      };
     });
 
     setToastMessage(`${quantity > 1 ? `${quantity} copies of ` : ''}${book.title} added to cart`);
+    return true;
+  };
+
+  const updateQuantity = (bookId, quantity) => {
+    if (!user?.uid || !Number.isSafeInteger(quantity) || quantity < 1) return false;
+    const item = items.find((cartItem) => cartItem.id === bookId);
+    if (!item || quantity > item.availableQuantity) return false;
+
+    setCartState((current) => (
+      current.uid === user.uid
+        ? {
+          ...current,
+          items: current.items.map((item) => (
+            item.id === bookId ? { ...item, quantity } : item
+          )),
+        }
+        : current
+    ));
+    return true;
+  };
+
+  const removeFromCart = (bookId) => {
+    if (!user?.uid) return;
+    setCartState((current) => (
+      current.uid === user.uid
+        ? { ...current, items: current.items.filter((item) => item.id !== bookId) }
+        : current
+    ));
+  };
+
+  const clearCart = () => {
+    if (user?.uid) setCartState({ uid: user.uid, items: [] });
+  };
+
+  const isWishlisted = (bookId) => (
+    wishlistState.bookIds.includes(bookId)
+  );
+
+  const toggleWishlist = (book) => {
+    if (!user?.uid) return false;
+    if (wishlistState.error) {
+      setToastMessage(wishlistState.error);
+      return false;
+    }
+
+    const nextBookIds = wishlistState.bookIds.includes(book.id)
+      ? wishlistState.bookIds.filter((bookId) => bookId !== book.id)
+      : [...wishlistState.bookIds, book.id];
+
+    try {
+      window.localStorage.setItem(
+        `book-store-wishlist-${user.uid}`,
+        JSON.stringify(nextBookIds),
+      );
+    } catch {
+      setToastMessage('Your wishlist could not be saved. Check your browser storage and try again.');
+      return false;
+    }
+
+    setToastMessage(
+      nextBookIds.includes(book.id)
+        ? `${book.title} added to your wishlist`
+        : `${book.title} removed from your wishlist`,
+    );
+    return true;
   };
 
   const itemCount = useMemo(
@@ -37,7 +147,18 @@ export function CartProvider({ children }) {
     [items]
   );
 
-  const value = { items, itemCount, addToCart, toastMessage };
+  const value = {
+    items,
+    itemCount,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    toastMessage,
+    isWishlisted,
+    toggleWishlist,
+    wishlistError: wishlistState.error,
+  };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

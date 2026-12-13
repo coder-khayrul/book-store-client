@@ -1,4 +1,4 @@
-const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { apiBaseUrl } from '@/data/api';
 
 function parseGalleryImages(value) {
   if (Array.isArray(value)) return value.filter((image) => typeof image === 'string');

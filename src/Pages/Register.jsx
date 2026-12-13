@@ -9,7 +9,13 @@ import Swal from 'sweetalert2';
 
 
 export default function RegisterPage() {
-   const { registerWithEmailPass, updateUserProfile, setUser, signInWithGoogle } = useContext(AuthContext);
+   const {
+       registerWithEmailPass,
+       sendVerificationEmail,
+       updateUserProfile,
+       setUser,
+       signInWithGoogle,
+   } = useContext(AuthContext);
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [authError, setAuthError] = useState('');
@@ -20,8 +26,13 @@ export default function RegisterPage() {
         try {
             const { user } = await registerWithEmailPass(email, password);
             await updateUserProfile({ displayName: name });
+            await sendVerificationEmail(user);
             setUser({ ...user, displayName: name });
-            await Swal.fire({ icon: 'success', title: `Welcome, ${name}!`, text: 'Your BookMart account is ready.' });
+            await Swal.fire({
+                icon: 'success',
+                title: `Welcome, ${name}!`,
+                text: 'Verify your email address before placing an order.',
+            });
             navigate('/');
         } catch (error) {
             setAuthError(error.code === 'auth/email-already-in-use' ? 'An account already exists for this email.' : error.message);

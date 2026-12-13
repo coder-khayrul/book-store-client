@@ -1,14 +1,43 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { FiTag } from 'react-icons/fi';
+import { useContext, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { FiHeart, FiTag } from 'react-icons/fi';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { AuthContext } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 
 export default function BookCard({ book, onAddToCart }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useContext(AuthContext) ?? {};
+  const { isWishlisted, toggleWishlist, wishlistError: storedWishlistError } = useCart();
   const [imageIndex, setImageIndex] = useState(0);
+  const [wishlistError, setWishlistError] = useState('');
   const image = book.galleryImages[imageIndex];
+  const wishlisted = isWishlisted(book.id);
+
+  const redirectToLogin = () => {
+    navigate('/login', {
+      state: { from: `${location.pathname}${location.search}${location.hash}` },
+    });
+  };
+
+  const handleAddToCart = () => {
+    if (!user) {
+      redirectToLogin();
+      return;
+    }
+    onAddToCart(book);
+  };
+
+  const handleWishlist = () => {
+    if (!user) {
+      redirectToLogin();
+      return;
+    }
+    setWishlistError(toggleWishlist(book) ? '' : 'Your wishlist could not be saved. Please try again.');
+  };
 
   return (
     <article className="group overflow-hidden rounded-[28px] border border-border/80 bg-card shadow-[0_10px_30px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,0.08)]">
@@ -27,10 +56,25 @@ export default function BookCard({ book, onAddToCart }) {
           <FiTag className="h-3.5 w-3.5 text-[oklch(85%_0.12_78)]" aria-hidden="true" />
           {book.category}
         </div>
-
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={handleWishlist}
+          aria-label={wishlisted ? `Remove ${book.title} from wishlist` : `Add ${book.title} to wishlist`}
+          aria-pressed={wishlisted}
+          className={`absolute right-4 top-4 z-10 rounded-full bg-white/95 text-slate-700 shadow-md hover:bg-white ${
+            wishlisted ? 'text-rose-600 hover:text-rose-700' : ''
+          }`}
+        >
+          <FiHeart className={wishlisted ? 'fill-current' : ''} aria-hidden="true" />
+        </Button>
       </div>
 
       <div className="space-y-4 p-5">
+        {(wishlistError || storedWishlistError) && (
+          <p className="text-sm text-red-700" role="alert">{wishlistError || storedWishlistError}</p>
+        )}
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="line-clamp-2 text-xl font-semibold text-foreground">{book.title}</h3>
@@ -47,7 +91,7 @@ export default function BookCard({ book, onAddToCart }) {
         </div>
 
         <div className="flex gap-2 pt-2">
-          <Button className="flex-1" onClick={() => onAddToCart(book)} disabled={!book.isStock || book.quantity < 1}>
+          <Button className="flex-1" onClick={handleAddToCart} disabled={!book.isStock || book.quantity < 1}>
             {book.isStock && book.quantity > 0 ? 'Add to Cart' : 'Out of Stock'}
           </Button>
           <Button variant="outline" className="flex-1" onClick={() => navigate(`/books/${book.id}`)}>

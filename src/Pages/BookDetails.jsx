@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -16,8 +16,9 @@ import {
   FiTruck,
   FiZap,
 } from 'react-icons/fi';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 
+import { AuthContext } from '@/context/AuthContext';
 import { useBooks } from '@/context/useBooks';
 import { useCart } from '@/context/CartContext';
 import './BookDetails.css';
@@ -59,11 +60,19 @@ export default function BookDetailsPage() {
 
 function BookDetailsContent({ book, books }) {
   const navigate = useNavigate();
-  const { addToCart, toastMessage } = useCart();
+  const location = useLocation();
+  const { user } = useContext(AuthContext) ?? {};
+  const {
+    addToCart,
+    toastMessage,
+    isWishlisted,
+    toggleWishlist,
+    wishlistError: storedWishlistError,
+  } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [activeTab, setActiveTab] = useState('Description');
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [wishlistError, setWishlistError] = useState('');
   const [reviewName, setReviewName] = useState('');
   const [reviewRating, setReviewRating] = useState('5');
   const [reviewComment, setReviewComment] = useState('');
@@ -78,8 +87,30 @@ function BookDetailsContent({ book, books }) {
     ? bookReviews.reduce((total, review) => total + review.rating, 0) / bookReviews.length
     : 0;
   const inStock = book.isStock && book.quantity > 0;
+  const wishlisted = isWishlisted(book.id);
 
-  const addBookToCart = () => addToCart(book, quantity);
+  const redirectToLogin = () => {
+    navigate('/login', {
+      state: { from: `${location.pathname}${location.search}${location.hash}` },
+    });
+  };
+
+  const addBookToCart = () => {
+    if (!user) {
+      redirectToLogin();
+      return false;
+    }
+    return addToCart(book, quantity);
+  };
+
+  const handleWishlist = () => {
+    if (!user) {
+      redirectToLogin();
+      return;
+    }
+    setWishlistError(toggleWishlist(book) ? '' : 'Your wishlist could not be saved. Please try again.');
+  };
+
   const submitReview = (event) => {
     event.preventDefault();
     const name = reviewName.trim();
@@ -163,13 +194,16 @@ function BookDetailsContent({ book, books }) {
               <span className="rating-divider" />
               <button
                 type="button"
-                className={`wishlist-button ${isWishlisted ? 'is-saved' : ''}`}
-                onClick={() => setIsWishlisted((saved) => !saved)}
-                aria-pressed={isWishlisted}
+                className={`wishlist-button ${wishlisted ? 'is-saved' : ''}`}
+                onClick={handleWishlist}
+                aria-pressed={wishlisted}
               >
-                <FiBookmark /> {isWishlisted ? 'Added to Wishlist' : 'Add to Wishlist'}
+                <FiBookmark /> {wishlisted ? 'Added to Wishlist' : 'Add to Wishlist'}
               </button>
             </div>
+            {(wishlistError || storedWishlistError) && (
+              <p className="text-sm text-red-700" role="alert">{wishlistError || storedWishlistError}</p>
+            )}
 
             <div className="price-line"><strong>৳{book.price.toFixed(2)}</strong></div>
             <p className="book-description">{book.description}</p>
@@ -198,8 +232,7 @@ function BookDetailsContent({ book, books }) {
                 className="secondary-buy-button"
                 disabled={!inStock}
                 onClick={() => {
-                  addBookToCart();
-                  navigate('/cart');
+                  if (addBookToCart()) navigate('/cart');
                 }}
               >
                 <FiZap /> Buy Now
