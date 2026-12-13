@@ -1,6 +1,8 @@
 
 import {
   FiBookOpen,
+  FiChevronDown,
+  FiGrid,
   FiLogOut,
   FiMenu,
   FiSearch,
@@ -8,7 +10,7 @@ import {
   FiUser,
   FiX,
 } from 'react-icons/fi';
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 
 import CartDrawer from '@/Components/CartDrawer';
@@ -24,6 +26,70 @@ const navItems = [
   { label: 'Books', to: '/books' },
   { label: 'Categories', to: '/categories' },
 ];
+
+function ProfileMenu({ user, onLogout, onDashboard, mobile = false }) {
+  const menuRef = useRef(null);
+  const initials = (user.displayName?.[0] || user.email?.[0] || 'U').toUpperCase();
+  const closeMenu = () => {
+    if (menuRef.current) menuRef.current.open = false;
+  };
+
+  return (
+    <details ref={menuRef} className="relative">
+      <summary
+        className={`flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden ${
+          mobile
+            ? 'w-full justify-between rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-left'
+            : 'h-10 w-10 justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-sm transition hover:border-amber-200 hover:bg-amber-50'
+        }`}
+        aria-label="Open profile menu"
+      >
+        <span className={`flex items-center ${mobile ? 'gap-3' : ''}`}>
+          <span className={`flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-500 to-orange-400 font-semibold text-white ${
+            mobile ? 'h-10 w-10 text-sm' : 'h-full w-full text-sm'
+          }`}>
+            {user.photoURL ? (
+              <img src={user.photoURL} alt="" className="h-full w-full object-cover" />
+            ) : initials}
+          </span>
+          {mobile && (
+            <span>
+              <span className="block text-sm font-semibold text-slate-900">{user.displayName || 'My Profile'}</span>
+              <span className="block text-xs text-slate-500">{user.email}</span>
+            </span>
+          )}
+        </span>
+        {mobile && <FiChevronDown className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+      </summary>
+      <div className={`z-[70] rounded-2xl border border-amber-100 bg-white p-2 shadow-xl ${
+        mobile ? 'mt-2 w-full' : 'absolute right-0 top-full mt-2 w-52'
+      }`}>
+        <Link
+          to="/dashboard"
+          onClick={() => {
+            closeMenu();
+            if (onDashboard) onDashboard();
+          }}
+          className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-900"
+        >
+          <FiGrid className="h-4 w-4 text-amber-700" aria-hidden="true" />
+          Go to dashboard
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            closeMenu();
+            onLogout();
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-900"
+        >
+          <FiLogOut className="h-4 w-4 text-amber-700" aria-hidden="true" />
+          Logout
+        </button>
+      </div>
+    </details>
+  );
+}
 
 const Header = () => {
   const navigate = useNavigate();
@@ -121,24 +187,7 @@ const Header = () => {
 
           {isLoggedIn ? (
             <div className="hidden items-center gap-3 lg:flex">
-              <button
-                type="button"
-                onClick={() => navigate('/profile')}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-sm transition hover:border-amber-200 hover:bg-amber-50"
-                aria-label="View profile"
-              >
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt="Profile" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-500 to-orange-400 text-sm font-semibold text-white">
-                    {(user.displayName?.[0] || user.email?.[0] || 'U').toUpperCase()}
-                  </span>
-                )}
-              </button>
-
-              <Button variant="ghost" onClick={handleFiLogOut} className="gap-2 text-slate-700">
-                <FiLogOut className="h-4 w-4" /> FiLogOut
-              </Button>
+              <ProfileMenu user={user} onLogout={handleFiLogOut} />
             </div>
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
@@ -186,31 +235,16 @@ const Header = () => {
                 </NavLink>
 
                 {isLoggedIn ? (
-                  <div className="space-y-3 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => { setMobileOpen(false); navigate('/profile'); }}
-                      className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-left"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-500 to-orange-400 text-sm font-semibold text-white">
-                          {user.photoURL ? (
-                            <img src={user.photoURL} alt="Profile" className="h-full w-full object-cover" />
-                          ) : (
-                            <span>{(user.displayName?.[0] || user.email?.[0] || 'U').toUpperCase()}</span>
-                          )}
-                        </div>
-                        <div>
-                          <div className="text-sm font-semibold text-slate-900">{user.displayName || 'My Profile'}</div>
-                          <div className="text-xs text-slate-500">{user.email}</div>
-                        </div>
-                      </div>
-                      <FiUser className="h-4 w-4 text-slate-500" />
-                    </button>
-
-                    <Button variant="outline" className="w-full justify-center gap-2" onClick={() => { setMobileOpen(false); handleFiLogOut(); }}>
-                      <FiLogOut className="h-4 w-4" /> LogOut
-                    </Button>
+                  <div className="pt-3">
+                    <ProfileMenu
+                      user={user}
+                      mobile
+                      onDashboard={() => setMobileOpen(false)}
+                      onLogout={() => {
+                        setMobileOpen(false);
+                        handleFiLogOut();
+                      }}
+                    />
                   </div>
                 ) : (
                   <div className="space-y-3 pt-3">

@@ -6,6 +6,7 @@ import BookDetailsPage from '@/Pages/BookDetails';
 import BooksPage from '@/Pages/Books';
 import CartPage from '@/Pages/Cart';
 import CategoriesPage from '@/Pages/Categories';
+import DashboardPage from '@/Pages/Dashboard';
 import Home from '@/Pages/Home';
 import LoginPage from '@/Pages/Login';
 import ProfilePage from '@/Pages/Profile';
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
       { path: 'books/:id', Component: BookDetailsPage },
       { path: 'categories', Component: CategoriesPage },
       { path: 'cart', Component: CartPage },
+      { path: 'dashboard', Component: DashboardPage },
       { path: 'login', Component: LoginPage },
       { path: 'register', Component: RegisterPage },
       { path: 'profile', Component: ProfilePage },

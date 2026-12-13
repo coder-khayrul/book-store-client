@@ -164,6 +164,7 @@ export function CartProvider({ children }) {
     toastMessage,
     isWishlisted,
     toggleWishlist,
+    wishlistBookIds: wishlistState.bookIds,
     wishlistError: wishlistState.error,
   };
 

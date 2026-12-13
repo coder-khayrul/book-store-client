@@ -1,5 +1,23 @@
 import { apiBaseUrl } from '@/data/api';
 
+export async function fetchOrderHistory(idToken) {
+  const response = await fetch(`${apiBaseUrl}/orders`, {
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+  });
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || `Could not load orders (HTTP ${response.status}).`);
+  }
+  if (!result || !Array.isArray(result.orders)) {
+    throw new Error('The orders API returned an invalid response.');
+  }
+
+  return result.orders;
+}
+
 export async function placeOrder({ idToken, items, shippingAddress, paymentMethod }) {
   const response = await fetch(`${apiBaseUrl}/orders`, {
     method: 'POST',
