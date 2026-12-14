@@ -1,6 +1,6 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiCheckCircle, FiMinus, FiPlus, FiShoppingBag, FiTrash2 } from 'react-icons/fi';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { Button } from '@/Components/ui/button';
 import { AuthContext } from '@/context/AuthContext';
@@ -21,8 +21,38 @@ export default function CartPage() {
   const [checkoutError, setCheckoutError] = useState('');
   const [verificationMessage, setVerificationMessage] = useState('');
   const [isSendingVerification, setIsSendingVerification] = useState(false);
-  const [completedOrder, setCompletedOrder] = useState(null);
+  const [placedOrder, setPlacedOrder] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const clearedReturnedCart = useRef(false);
   const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
+  const paymentStatus = searchParams.get('payment');
+  const returnOrderId = Number(searchParams.get('orderId'));
+  const hasSuccessfulReturn = paymentStatus === 'success' && Number.isSafeInteger(returnOrderId) && returnOrderId > 0;
+  const returnedOrder = hasSuccessfulReturn
+    ? {
+      orderId: returnOrderId,
+      totalAmount: /^\d+(\.\d{1,2})?$/.test(searchParams.get('totalAmount') || '')
+        ? searchParams.get('totalAmount')
+        : '',
+      paymentMethod: 'PayStation',
+    }
+    : null;
+  const completedOrder = returnedOrder || placedOrder;
+  const paymentReturnMessage = paymentStatus === 'failed'
+    ? 'PayStation could not complete the payment. Your order was cancelled; you can review your cart and try again.'
+    : paymentStatus === 'processing'
+      ? 'PayStation has not confirmed this payment yet. Your order remains pending; do not place another order for the same items.'
+      : paymentStatus === 'refund'
+        ? 'PayStation reports that this transaction was refunded. Contact support if you still need help with your order.'
+        : '';
+
+  useEffect(() => {
+    if (hasSuccessfulReturn && !clearedReturnedCart.current) {
+      clearedReturnedCart.current = true;
+      clearCart();
+    }
+  }, [clearCart, hasSuccessfulReturn]);
 
   const updateDeliveryDetails = (event) => {
     const { name, value } = event.target;
@@ -60,6 +90,13 @@ export default function CartPage() {
     event.preventDefault();
     if (!user || items.length === 0) return;
 
+    if (searchParams.has('payment')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('payment');
+      next.delete('orderId');
+      next.delete('totalAmount');
+      setSearchParams(next, { replace: true });
+    }
     setIsSubmitting(true);
     setCheckoutError('');
     try {
@@ -68,10 +105,17 @@ export default function CartPage() {
         idToken,
         items: items.map((item) => ({ bookId: item.id, quantity: item.quantity })),
         shippingAddress: deliveryDetails,
-        paymentMethod: 'cash_on_delivery',
+        paymentMethod,
       });
-      clearCart();
-      setCompletedOrder(order);
+      if (paymentMethod === 'paystation') {
+        if (typeof order.paymentUrl !== 'string') {
+          throw new Error('PayStation did not return a checkout link. Please try again.');
+        }
+        window.location.assign(order.paymentUrl);
+      } else {
+        clearCart();
+        setPlacedOrder(order);
+      }
     } catch (error) {
       setCheckoutError(error.message || 'Your order could not be placed. Please try again.');
     } finally {
@@ -120,7 +164,9 @@ export default function CartPage() {
           <FiCheckCircle className="mx-auto h-14 w-14 text-emerald-600" aria-hidden="true" />
           <h1 className="mt-4 text-3xl font-bold text-slate-900">Order placed successfully</h1>
           <p className="mt-3 text-slate-600">
-            Order <strong>#{completedOrder.orderId}</strong> is confirmed. Pay ৳{completedOrder.totalAmount} by cash on delivery.
+            {completedOrder.paymentMethod === 'PayStation'
+              ? <>Payment confirmed for order <strong>#{completedOrder.orderId}</strong>{completedOrder.totalAmount && <>: ৳{completedOrder.totalAmount}</>}.</>
+              : <>Order <strong>#{completedOrder.orderId}</strong> is confirmed. Pay ৳{completedOrder.totalAmount} by cash on delivery.</>}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link to="/books"><Button>Continue shopping</Button></Link>
@@ -141,6 +187,11 @@ export default function CartPage() {
         <p className="mt-2 text-slate-600">{itemCount} {itemCount === 1 ? 'book' : 'books'} ready for checkout</p>
       </div>
 
+      {paymentReturnMessage && (
+        <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+          {paymentReturnMessage}
+        </p>
+      )}
       {items.length === 0 ? (
         <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center">
           <FiShoppingBag className="mx-auto h-12 w-12 text-slate-400" aria-hidden="true" />
@@ -233,23 +284,47 @@ export default function CartPage() {
 
             <fieldset>
               <legend className="text-sm font-semibold text-slate-900">Payment method</legend>
-              <label className="mt-3 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
-                <input type="radio" name="paymentMethod" value="cash_on_delivery" checked readOnly className="mt-1 accent-amber-600" />
+              <label className={`mt-3 flex items-start gap-3 rounded-xl border p-4 ${paymentMethod === 'cash_on_delivery' ? 'border-amber-300 bg-amber-50' : 'border-slate-200'}`}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cash_on_delivery"
+                  checked={paymentMethod === 'cash_on_delivery'}
+                  onChange={() => setPaymentMethod('cash_on_delivery')}
+                  className="mt-1 accent-amber-600"
+                />
                 <span>
                   <span className="block text-sm font-semibold text-slate-900">Cash on delivery</span>
                   <span className="mt-1 block text-sm text-slate-600">Pay in cash when your books arrive.</span>
+                </span>
+              </label>
+              <label className={`mt-3 flex items-start gap-3 rounded-xl border p-4 ${paymentMethod === 'paystation' ? 'border-amber-300 bg-amber-50' : 'border-slate-200'}`}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="paystation"
+                  checked={paymentMethod === 'paystation'}
+                  onChange={() => setPaymentMethod('paystation')}
+                  className="mt-1 accent-amber-600"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">PayStation</span>
+                  <span className="mt-1 block text-sm text-slate-600">Pay securely by card, mobile wallet, or online banking.</span>
                 </span>
               </label>
             </fieldset>
 
             <div className="space-y-2 border-t border-slate-200 pt-4 text-sm">
               <div className="flex justify-between text-slate-600"><span>Subtotal</span><span>৳{subtotal.toFixed(2)}</span></div>
-              <div className="flex justify-between text-base font-semibold text-slate-900"><span>Total due on delivery</span><span>৳{subtotal.toFixed(2)}</span></div>
+              <div className="flex justify-between text-base font-semibold text-slate-900">
+                <span>{paymentMethod === 'paystation' ? 'Total to pay' : 'Total due on delivery'}</span>
+                <span>৳{subtotal.toFixed(2)}</span>
+              </div>
             </div>
 
             {checkoutError && <p className="text-sm text-red-700" role="alert">{checkoutError}</p>}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? 'Placing order…' : 'Place order'}
+              {isSubmitting ? 'Placing order…' : paymentMethod === 'paystation' ? 'Continue to PayStation' : 'Place order'}
             </Button>
           </form>
         </div>
